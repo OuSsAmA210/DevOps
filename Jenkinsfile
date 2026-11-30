@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         REGISTRY      = 'docker.io'              // ou localhost:5000
-        REGISTRY_USER = 'votre-user'
+        REGISTRY_USER = 'oussama123444'
         IMAGE_LOCAL   = 'backend-app:latest'
         IMAGE_REMOTE  = "${REGISTRY}/${REGISTRY_USER}/backend-app:latest"
         NETWORK       = 'app-net'
@@ -26,22 +26,25 @@ pipeline {
 
         stage('Build & Test Maven') {
             steps {
-                sh 'mvn clean package'
+                dir('backend') {
+                    sh 'mvn clean package'
+                }
             }
             post {
                 always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
                 }
             }
         }
 
         stage('Docker Build') {
             steps {
-                sh "docker build -t ${IMAGE_LOCAL} ."
-                sh "docker tag ${IMAGE_LOCAL} ${IMAGE_REMOTE}"
+                dir('backend') {
+                    sh "docker build -t ${IMAGE_LOCAL} ."
+                    sh "docker tag ${IMAGE_LOCAL} ${IMAGE_REMOTE}"
+                }
             }
         }
-
         stage('Docker Push') {
             steps {
                 withCredentials([usernamePassword(
@@ -96,7 +99,7 @@ pipeline {
                         # 3. Lancer le nouveau conteneur
                         docker run -d --name backend-app \
                             --network ${NETWORK} \
-                            -p 8080:8080 \
+                            -p 8081:8080 \
                             -e SPRING_DATASOURCE_URL="jdbc:mysql://mysql:3306/${DB_NAME}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true" \
                             -e SPRING_DATASOURCE_USERNAME=root \
                             -e SPRING_DATASOURCE_PASSWORD=${DB_ROOT_PWD} \
