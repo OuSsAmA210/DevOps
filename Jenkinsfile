@@ -46,11 +46,11 @@ pipeline {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
                         sh '''
-                        mvn sonar:sonar \
-                        -Dsonar.projectKey=DevOps \
-                        -Dsonar.projectName=DevOps \
-                        -DskipTests
-                        '''
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                -Dsonar.projectKey=DevOps \
+                -Dsonar.projectName=DevOps \
+                -DskipTests
+                '''
                     }
                 }
             }
