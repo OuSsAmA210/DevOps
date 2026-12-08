@@ -68,6 +68,9 @@ pipeline {
         }
 
         stage('Docker Push') {
+            when {
+                expression { false }
+            }
             steps {
                 withCredentials([
                         usernamePassword(
@@ -87,8 +90,18 @@ pipeline {
                 }
             }
         }
+        stage('Docker Compose Deploy - Atelier 5') {
+            steps {
+                sh '''
+            docker compose version
+            docker compose -p devops-appgestiondesprojets up -d --no-build        '''
+            }
+        }
 
         stage('Déploiement MySQL') {
+            when {
+                expression { false }
+            }
             steps {
 
                 sh '''
@@ -110,6 +123,9 @@ pipeline {
         }
 
         stage('Déploiement backend-app') {
+            when {
+                expression { false }
+            }
             steps {
 
                 withCredentials([
@@ -145,18 +161,21 @@ pipeline {
 
         stage('Vérification') {
             steps {
-
                 sh '''
-                sleep 20
+        sleep 20
 
-                echo "===== docker ps ====="
-                docker ps
+        echo "===== docker ps ====="
+        docker ps
 
-                echo "===== backend-app logs ====="
-                docker logs backend-app
-                '''
+        echo "===== logs backend-atelier5 ====="
+        docker logs backend-atelier5
+
+        echo "===== Test endpoint ====="
+        curl -f http://host.docker.internal:8082/entreprise/all
+        '''
             }
         }
+
     }
 
     post {
